@@ -18,26 +18,26 @@ GoPDF is a full-stack web application that turns long PDFs into something you ca
 
 ---
 
-## 📚 Table of Contents
+## Table of Contents
 
-- [Why GoPDF](#-why-gopdf)
-- [Features](#-features)
-- [Tech Stack](#-tech-stack)
-- [Screenshots](#-screenshots)
-- [Demo](#-demo)
-- [Architecture](#-architecture)
-- [Project Structure](#-project-structure)
-- [Getting Started](#-getting-started)
+- [Why GoPDF](#why-gopdf)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Screenshots](#screenshots)
+- [Demo](#demo)
+- [Architecture](#architecture)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
   - [Prerequisites](#prerequisites)
   - [Installation](#installation)
   - [Environment Variables](#environment-variables)
   - [Running the Project](#running-the-project)
-- [Author](#-author)
-- [Acknowledgements](#-acknowledgements)
+- [Author](#author)
+- [Acknowledgements](#acknowledgements)
 
 ---
 
-## 🎯 Why GoPDF
+## Why GoPDF
 
 Reading a 60-page report to find three numbers is a bad use of an afternoon. GoPDF exists to make document analysis fast without sacrificing trust:
 
@@ -49,39 +49,39 @@ Reading a 60-page report to find three numbers is a bad use of an afternoon. GoP
 
 ---
 
-## ✨ Features
+## Features
 
 ### Authentication
 
-- 📝 Email/password signup with server-side validation and bcrypt hashing
-- 🔐 JWT-based sessions with protected API middleware
-- 🔁 Full password reset flow — SHA-256 hashed tokens, HTML email via Nodemailer
-- 👤 Profile view/update and change-password endpoints
+- Email/password signup with server-side validation and bcrypt hashing
+- JWT-based sessions with protected API middleware
+- Full password reset flow — SHA-256 hashed tokens, HTML email via Nodemailer
+- Profile view/update and change-password endpoints
 
 ### PDF Summarisation
 
-- 🧠 **Map-reduce summarisation** with Cohere — a small model extracts notes, a larger model synthesises them
-- 📏 Three depth presets: **short**, **medium**, **detailed**
-- 🎯 Two summary styles: **general** (prose) and **bullet** (bullet-point output)
-- 🧾 Structured output: title, overview, per-section bullet points with page references, key takeaways, and extracted figures
-- 🔢 Extractive safety net that restores verbatim figure-bearing sentences the model drops
-- ⏱️ Rate-limit-aware throttling so long documents finish instead of dying on a 429
-- 🗑️ Temp file cleanup guaranteed on success **and** failure
+- **Map-reduce summarisation** with Cohere — a small model extracts notes, a larger model synthesises them
+- Three depth presets: **short**, **medium**, **detailed**
+- Two summary styles: **general** (prose) and **bullet** (bullet-point output)
+- Structured output: title, overview, per-section bullet points with page references, key takeaways, and extracted figures
+- Extractive safety net that restores verbatim figure-bearing sentences the model drops
+- Rate-limit-aware throttling so long documents finish instead of dying on a 429
+- Temp file cleanup guaranteed on success **and** failure
 
 ### Ask PDF (RAG)
 
-- 📥 Drag-and-drop indexing for PDFs up to **50 MB**
-- 🔍 **Hybrid retrieval**: dense vectors (Ollama `embeddinggemma-2:440m`) + BM25 sparse vectors, fused with Reciprocal Rank Fusion inside Qdrant
-- 🎯 **Cross-encoder reranking** via Cohere (`rerank-v4.0-fast`), with graceful fallback to fusion order
-- 🗣️ **Query condensation** so follow-ups like "and the second one?" still retrieve the right chunks
-- 📌 Page-level source citations with snippets for every answer
-- 💬 Conversation history (last 5 turns by default)
-- 🧹 Document deletion endpoint that removes the indexed vectors
-- 🩺 `/api/ask-pdf/health` readiness probe reporting which pipeline stages are wired up
+- Drag-and-drop indexing for PDFs up to **50 MB**
+- **Hybrid retrieval**: dense vectors (Ollama `embeddinggemma-2:440m`) + BM25 sparse vectors, fused with Reciprocal Rank Fusion inside Qdrant
+- **Cross-encoder reranking** via Cohere (`rerank-v4.0-fast`), with graceful fallback to fusion order
+- **Query condensation** so follow-ups like "and the second one?" still retrieve the right chunks
+- Page-level source citations with snippets for every answer
+- Conversation history (last 5 turns by default)
+- Document deletion endpoint that removes the indexed vectors
+- `/api/ask-pdf/health` readiness probe reporting which pipeline stages are wired up
 
 ---
 
-## 🛠 Tech Stack
+## Tech Stack
 
 ### Frontend (`client/`)
 
@@ -118,7 +118,7 @@ Reading a 60-page report to find three numbers is a bad use of an afternoon. GoP
 
 ---
 
-## 📸 Screenshots
+## Screenshots
 
 - **Home Page** ![Home page](screenshots/Home.png)
 
@@ -132,7 +132,7 @@ Reading a 60-page report to find three numbers is a bad use of an afternoon. GoP
 
 ---
 
-## 🎬 Demo
+## Demo
 
 ### PDF Summary Demo
 
@@ -144,7 +144,7 @@ https://github.com/user-attachments/assets/e44c7759-c742-4092-97f6-5f69be268872
 
 ---
 
-## 🏗 Architecture
+## Architecture
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
@@ -189,7 +189,7 @@ https://github.com/user-attachments/assets/e44c7759-c742-4092-97f6-5f69be268872
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 .
@@ -253,7 +253,7 @@ https://github.com/user-attachments/assets/e44c7759-c742-4092-97f6-5f69be268872
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
@@ -393,7 +393,7 @@ If `ok` is `false`, the failing stage's message tells you what to fix (missing k
 
 ---
 
-## 💻 Usage
+## Usage
 
 1. **Create an account** at `/Signup`, then sign in at `/login`.
 2. **Summarise** — go to `/Summarize`, drop a PDF, pick a depth and style, and generate. Copy it, download it as a PDF, send it to the translation panel, or extract the PDF's embedded images separately.
@@ -405,7 +405,7 @@ If `ok` is `false`, the failing stage's message tells you what to fix (missing k
 
 ---
 
-## 👤 Author
+## Author
 
 **Srihari Satheeshan**
 
@@ -414,7 +414,7 @@ If `ok` is `false`, the failing stage's message tells you what to fix (missing k
 
 ---
 
-## 🙏 Acknowledgements
+## Acknowledgements
 
 - [React](https://react.dev/) and [Vite](https://vite.dev/) for the frontend toolchain
 - [Tailwind CSS](https://tailwindcss.com/) and [Framer Motion](https://www.framer.com/motion/) for the UI
