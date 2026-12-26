@@ -2,9 +2,9 @@
   <img src="client/assets/logo.svg" alt="GoPDF" width="350">
 </p>
 
-> AI-powered PDF intelligence: structured summaries, translation, and source-cited chat with your documents.
+> Structured PDF summaries, translation, and source-cited chat with your documents.
 
-GoPDF is a full-stack web application that turns long PDFs into something you can actually work with. Upload a document and get a structured, sectioned summary from a Cohere map-reduce pipeline, translate it into another language, or chat with it through a hybrid retrieval-augmented generation (RAG) stack that cites the exact pages it used.
+GoPDF is a full-stack web application for working with PDF documents. Upload a PDF to get a structured summary through a Cohere map-reduce pipeline, translate the summary into another language, or ask questions through a hybrid retrieval-augmented generation (RAG) stack that cites the pages used.
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![Node.js](https://img.shields.io/badge/Node.js-Express%205-339933?logo=node.js&logoColor=white)
@@ -39,11 +39,11 @@ GoPDF is a full-stack web application that turns long PDFs into something you ca
 
 ## Why GoPDF
 
-Reading a 60-page report to find three numbers is a bad use of an afternoon. GoPDF exists to make document analysis fast without sacrificing trust:
+GoPDF reduces the time spent reviewing long PDFs and keeps answers tied to the source:
 
-- **Grounded answers, not guesses.** Every chat answer is retrieved from the uploaded PDF and returned with page-level citations and snippets.
-- **Summaries that keep the numbers.** The summarisation pipeline is tuned to preserve figures, percentages, and dates instead of generalising them away.
-- **Privacy by default.** Ask PDF indexes documents in memory and never writes the file to disk. Summaries delete the temp upload immediately after processing.
+- **Page-level citations.** Chat answers are retrieved from the uploaded PDF and include page citations and snippets.
+- **Figures stay in context.** The summarisation pipeline preserves figures, percentages, and dates.
+- **Temporary files are cleaned up.** Ask PDF indexes documents in memory and does not write the PDF to disk. Summary uploads are deleted immediately after processing.
 
 **Typical use cases:** contract review, financial report analysis, academic literature triage, and technical documentation Q&A.
 
@@ -55,27 +55,27 @@ Reading a 60-page report to find three numbers is a bad use of an afternoon. GoP
 
 - Email/password signup with server-side validation and bcrypt hashing
 - JWT-based sessions with protected API middleware
-- Full password reset flow — SHA-256 hashed tokens, HTML email via Nodemailer
+- Full password reset flow: SHA-256 hashed tokens, HTML email via Nodemailer
 - Profile view/update and change-password endpoints
 
 ### PDF Summarisation
 
-- **Map-reduce summarisation** with Cohere — a small model extracts notes, a larger model synthesises them
+- **Map-reduce summarisation** with Cohere: a smaller model extracts notes and a larger model synthesises them
 - Three depth presets: **short**, **medium**, **detailed**
 - Two summary styles: **general** (prose) and **bullet** (bullet-point output)
 - Structured output: title, overview, per-section bullet points with page references, key takeaways, and extracted figures
-- Extractive safety net that restores verbatim figure-bearing sentences the model drops
-- Rate-limit-aware throttling so long documents finish instead of dying on a 429
-- Temp file cleanup guaranteed on success **and** failure
+- Extractive fallback that restores verbatim figure-bearing sentences the model drops
+- Rate-limit-aware throttling for long documents
+- Temp file cleanup on success and failure
 
 ### Ask PDF (RAG)
 
 - Drag-and-drop indexing for PDFs up to **50 MB**
 - **Hybrid retrieval**: dense vectors (Ollama `embeddinggemma-2:440m`) + BM25 sparse vectors, fused with Reciprocal Rank Fusion inside Qdrant
-- **Cross-encoder reranking** via Cohere (`rerank-v4.0-fast`), with graceful fallback to fusion order
+- **Cross-encoder reranking** via Cohere (`rerank-v4.0-fast`), falling back to fusion order if reranking is unavailable
 - **Query condensation** so follow-ups like "and the second one?" still retrieve the right chunks
 - Page-level source citations with snippets for every answer
-- Conversation history (last 5 turns by default)
+- Conversation history for the last 5 turns by default
 - Document deletion endpoint that removes the indexed vectors
 - `/api/ask-pdf/health` readiness probe reporting which pipeline stages are wired up
 
@@ -99,22 +99,24 @@ Reading a 60-page report to find three numbers is a bad use of an afternoon. GoP
 | PDF generation  | pdf-lib                                                                     |
 | Linting         | ESLint 9 (flat config)                                                      |
 
+---
+
 ### Backend (`server/`)
 
-| Category                    | Technology                                          |
-| --------------------------- | --------------------------------------------------- |
-| Runtime                     | Node.js (CommonJS)                                  |
-| Framework                   | Express 5                                           |
-| Database                    | MongoDB Atlas via Mongoose 8                        |
-| Auth                        | jsonwebtoken, bcryptjs                              |
-| File uploads                | Multer (memory storage for RAG, disk for summaries) |
-| PDF parsing                 | pdf-parse, pdfjs-dist                               |
-| LLM — summaries & reranking | Cohere (`cohere-ai`)                                |
-| LLM — answers & translation | Google Gemini (`@google/genai`)                     |
-| Embeddings                  | Ollama (`embeddinggemma-2:440m`, 768-dim)           |
-| Vector DB                   | Qdrant (dense + BM25 sparse)                        |
-| Email                       | Nodemailer (Gmail)                                  |
-| Dev tooling                 | Nodemon, dotenv                                     |
+| Category                      | Technology                                          |
+| ----------------------------- | --------------------------------------------------- |
+| Runtime                       | Node.js (CommonJS)                                  |
+| Framework                     | Express 5                                           |
+| Database                      | MongoDB Atlas via Mongoose 8                        |
+| Auth                          | jsonwebtoken, bcryptjs                              |
+| File uploads                  | Multer (memory storage for RAG, disk for summaries) |
+| PDF parsing                   | pdf-parse, pdfjs-dist                               |
+| LLM (summaries and reranking) | Cohere (`cohere-ai`)                                |
+| LLM (answers and translation) | Google Gemini (`@google/genai`)                     |
+| Embeddings                    | Ollama (`embeddinggemma-2:440m`, 768-dim)           |
+| Vector DB                     | Qdrant (dense + BM25 sparse)                        |
+| Email                         | Nodemailer (Gmail)                                  |
+| Dev tooling                   | Nodemon, dotenv                                     |
 
 ---
 
@@ -173,15 +175,15 @@ https://github.com/user-attachments/assets/e44c7759-c742-4092-97f6-5f69be268872
 
 ### Ask PDF retrieval pipeline
 
-1. **Extract** — `pdfjs-dist` pulls text per page from the uploaded buffer.
-2. **Chunk** — pages are split into ~1,200-character chunks with 200-character overlap; headings and page numbers are preserved.
-3. **Embed** — chunks are sent to Ollama in batches (default 8) against `embeddinggemma-2:440m`.
-4. **Index** — Qdrant stores one dense vector plus a server-side `qdrant/bm25` sparse vector per chunk. The collection is created on first use with a `documentId` keyword index.
-5. **Condense** — on each question, Gemini rewrites follow-ups into a standalone retrieval query using recent history.
-6. **Retrieve** — hybrid search (dense + sparse) fused with RRF, filtered by `documentId`, returning up to 40 candidates.
-7. **Rerank** — Cohere's cross-encoder trims candidates to the top 5 (configurable); if the key is missing the fusion order is used and reported.
-8. **Generate** — Gemini answers strictly from the retrieved chunks with a system prompt that forbids outside knowledge.
-9. **Cite** — the response includes page numbers, chunk indexes, snippets, and rerank scores.
+1. **Extract:** `pdfjs-dist` pulls text per page from the uploaded buffer.
+2. **Chunk:** pages are split into ~1,200-character chunks with 200-character overlap; headings and page numbers are preserved.
+3. **Embed:** chunks are sent to Ollama in batches (default 8) against `embeddinggemma-2:440m`.
+4. **Index:** Qdrant stores one dense vector plus a server-side `qdrant/bm25` sparse vector per chunk. The collection is created on first use with a `documentId` keyword index.
+5. **Condense:** on each question, Gemini rewrites follow-ups into a standalone retrieval query using recent history.
+6. **Retrieve:** hybrid search (dense + sparse) fused with RRF, filtered by `documentId`, returning up to 40 candidates.
+7. **Rerank:** Cohere's cross-encoder trims candidates to the top 5 (configurable); if the key is missing the fusion order is used and reported.
+8. **Generate:** Gemini answers strictly from the retrieved chunks with a system prompt that forbids outside knowledge.
+9. **Cite:** the response includes page numbers, chunk indexes, snippets, and rerank scores.
 
 ### Summarisation pipeline
 
@@ -266,7 +268,7 @@ https://github.com/user-attachments/assets/e44c7759-c742-4092-97f6-5f69be268872
 | **Qdrant**                | Local (`docker run -p 6333:6333 qdrant/qdrant`) or Qdrant Cloud. Cloud is required for server-side BM25 inference unless you run the inference service yourself. |
 | **Cohere API key**        | Powers summaries, reranking, and the reasoning endpoint.                                                                                                         |
 | **Google Gemini API key** | Powers Ask PDF answers and translation.                                                                                                                          |
-| **Gmail app password**    | Optional — only needed for password-reset emails.                                                                                                                |
+| **Gmail app password**    | Optional, only needed for password-reset emails.                                                                                                                 |
 
 ### Installation
 
@@ -353,11 +355,11 @@ RAG_HISTORY_MESSAGE_CHARS=2000
 Open two terminals:
 
 ```bash
-# Terminal 1 — API (nodemon, restarts on change)
+# Terminal 1: API (nodemon, restarts on change)
 cd server
 npm run dev
 
-# Terminal 2 — Frontend
+# Terminal 2: Frontend
 cd client
 npm run dev
 ```
@@ -369,7 +371,7 @@ npm run dev
 | Qdrant dashboard     | http://localhost:6333/dashboard          |
 | Ask PDF health check | http://localhost:5000/api/ask-pdf/health |
 
-**Sanity check** — the health endpoint should report every stage as `ok`:
+Health check: the health endpoint should report every stage as `ok`:
 
 ```bash
 curl http://localhost:5000/api/ask-pdf/health
@@ -396,12 +398,10 @@ If `ok` is `false`, the failing stage's message tells you what to fix (missing k
 ## Usage
 
 1. **Create an account** at `/Signup`, then sign in at `/login`.
-2. **Summarise** — go to `/Summarize`, drop a PDF, pick a depth and style, and generate. Copy it, download it as a PDF, send it to the translation panel, or extract the PDF's embedded images separately.
-3. **Ask your PDF** — go to `/AskPDF`, upload a document, wait for indexing, then ask questions. Each answer lists the pages and snippets it used. "Change PDF" deletes the old vectors.
-4. **Math chat** — `/MathChat` sends prompts to the reasoning endpoint and renders LaTeX responses.
-5. **Manage your account** — `/profile` for details and password changes.
-
----
+2. **Summarise:** go to `/Summarize`, drop a PDF, pick a depth and style, and generate. Copy it, download it as a PDF, send it to the translation panel, or extract the PDF's embedded images separately.
+3. **Ask your PDF:** go to `/AskPDF`, upload a document, wait for indexing, then ask questions. Each answer lists the pages and snippets it used. "Change PDF" deletes the old vectors.
+4. **Math chat:** `/MathChat` sends prompts to the reasoning endpoint and renders LaTeX responses.
+5. **Manage your account:** `/profile` for details and password changes.
 
 ---
 
