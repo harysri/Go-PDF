@@ -138,11 +138,11 @@ GoPDF reduces the time spent reviewing long PDFs and keeps answers tied to the s
 
 ### PDF Summary Demo
 
-https://github.com/user-attachments/assets/8801cd39-34f1-424f-9cb7-96ed5fc0889c
+<img src="client/assets/demo/Pdf_Summary_demo-optimize.gif" alt="PDF Summary Demo" width="100%">
 
 ### Chat with PDF Demo
 
-https://github.com/user-attachments/assets/e44c7759-c742-4092-97f6-5f69be268872
+<img src="client/assets/demo/chat_with_pdf_demo-optimize.gif" alt="Chat with PDF Demo" width="100%">
 
 ---
 
